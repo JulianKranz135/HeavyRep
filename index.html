@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HeavyRep</title>
+  <link rel="icon" type="image/png" href="logo.png">
+
+  
+  <style>
+    :root {
+      --bg: #ffffff; /* Light Mode Hintergrund */
+      --fg: #000000; /* Light Mode Text */
+      --muted: #6b7280;
+      --card: #f5f5f7;
+      --card-strong: #ebebef;
+      --primary: #0a84ff; /* iOS Blau */
+      --accent: #34c759;  /* iOS Grün */
+      --danger: #ff3b30;  /* iOS Rot */
+      --shadow: 0 10px 24px rgba(0,0,0,0.08);
+      --radius: 18px; /* iOS-artige Rundungen */
+      --transition: 0.4s ease-in-out; /* Glatte Übergänge */
+      --week-active: #0a84ff; /* Standard für "Diese Woche aktiv" im Light Mode */
+      --btn-hover: #e8e8ec; /* Light Hover */
+    }
+
+    .dark {
+      --bg: #2E2C2E;
+      --fg: #ffffff;
+      --muted: #d1d5db;
+      --card: #3a383a;
+      --card-strong: #444244;
+      --primary: #5ea1ff;
+      --accent: #5ce37a;
+      --danger: #ff7a70;
+      --shadow: 0 10px 24px rgba(0,0,0,0.35);
+      --week-active: #9505A1;
+      --btn-hover: #4c4a4c;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand img {
+  height: 20px;   /* or 24px if you prefer slightly bigger */
+  width: auto;    /* keeps aspect ratio */
+  vertical-align: middle;
+  margin-right: 6px;
+}
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      transition: background var(--transition), color var(--transition), transform 0.2s ease;
+    }
+    .card:hover { transform: translateY(-1px); }
+
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .topbar .brand {
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+    .topbar .nav-wrapper {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--card-strong);
+      border-radius: 999px;
+      padding: 4px 6px;
+      max-width: 100%;
+    }
+    .segmented button {
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border:none;
+      cursor:pointer;
+      font-size: 0.9rem;
+      flex: 1 1 auto;
+    }
+    .segmented button.active { background: var(--primary); color:#fff; }
+
+    .segmented button {
+  background: transparent;
+  border-radius: 999px;
+  padding: 6px 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  flex: 1 1 auto;
+  color: var(--fg); /* adapts to light/dark mode */
+}
+
+.segmented button.active {
+  background: var(--primary);
+  color: #fff; /* active button always white */
+}
+
+
+    /* Only apply absolute positioning to header actions */
+    .topbar > .top-actions {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Reset for card actions */
+    .card .top-actions {
+      position: static;
+      justify-content: space-between;
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .topbar > .top-actions {
+        position: static;
+        order: 3;
+        margin-top: 8px;
+      }
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      background: var(--card-strong);
+      color: var(--fg);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), transform 0.06s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: var(--btn-hover); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-ghost { background: transparent; box-shadow: none; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--card-strong);
+      border: none;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .tab-btn:hover { background: var(--btn-hover); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .grid { grid-template-columns: 1.15fr 1fr; }
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+    .stat {
+      display: flex; flex-direction: column; gap: 4px;
+      align-items: flex-start;
+    }
+    .stat .label { font-size: 0.9rem; color: var(--muted); }
+    .stat .value { font-size: 1.6rem; font-weight: 700; }
+    .stat.week .value { color: var(--week-active); }
+
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      outline: none;
+      background: var(--card-strong);
+      color: var(--fg);
+      transition: background var(--transition), color var(--transition), border-color 0.2s ease;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; text-align: left; }
+    thead th { color: var(--muted); font-weight: 600; }
+    tbody tr { background: var(--card-strong); }
+    tbody tr + tr { border-top: 6px solid var(--card); }
+    tbody tr:hover { filter: brightness(1.02); }
+
+    .calendar { display: grid; gap: 12px; }
+    .calendar-header { display: flex; justify-content: space-between; align-items: center; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .day-name { text-align: center; color: var(--muted); font-size: 0.85rem; }
+    .day {
+      background: var(--card-strong);
+      border-radius: 12px;
+      min-height: 72px;
+      padding: 8px;
+      position: relative;
+      cursor: pointer;
+      transition: background var(--transition), transform 0.1s ease;
+    }
+    .day:hover { background: var(--btn-hover); transform: translateY(-1px); }
+    .day .num { font-weight: 600; font-size: 0.95rem; }
+    .dot { position: absolute; bottom: 8px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .day.today { outline: 2px solid var(--primary); }
+
+    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .auth-card { width: 100%; max-width: 460px; }
+
+    .hidden { display: none !important; }
+
+    .footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-bottom: 16px; }
+
+    .timer-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .timer-display { font-variant-numeric: tabular-nums; font-size: 1.6rem; font-weight: 700; }
+    .mode-toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+      background: var(--card-strong); transition: background var(--transition);
+    }
+
+    .segmented button.active { background: var(--primary); color:#fff; }
+
+    textarea { min-height: 72px; }
+
+    .segmented button {
+  background: transparent;
+  border-radius: 999px;
+  padding: 6px 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  flex: 1 1 auto;
+  color: #fff; /* <-- force all Hotbar text to white */
+}
+
+.segmented button.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  /* Obere Nav (Tabs) verstecken */
+  .topbar .nav-wrapper { display: none; }
+
+  /* Neue Bottom Navigation */
+  .tabbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-around;
+    background: var(--card);
+    border-top: 1px solid var(--muted);
+    padding: 6px 0;
+    z-index: 1000;
+  }
+
+  .tabbar button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 6px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    transition: color var(--transition);
+  }
+
+  .tabbar button .icon {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  .tabbar button.active {
+    color: var(--primary);
+    font-weight: 600;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- AUTH: Anmeldung / Registrierung (lokal, localStorage) -->
+  <div id="auth" class="auth-wrap">
+    <div class="card auth-card">
+      <div class="topbar" style="margin-bottom: 6px;">
+        <div class="brand"><img src="logo.png" alt="Logo">HeavyRep</div>
+        <div class="top-actions"></div>
+        <div></div>
+      </div>
+      <div id="auth-views">
+        <!-- Login -->
+        <div id="login-view">
+          <h2>Anmelden</h2>
+          <div class="field">
+            <label for="login-username">Benutzername</label>
+            <input id="login-username" class="input" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="login-password">Passwort</label>
+            <input id="login-password" class="input" type="password" autocomplete="current-password" />
+          </div>
+          <div class="top-actions" style="justify-content: space-between;">
+            <button id="login-btn" class="btn btn-primary">Anmelden</button>
+            <button id="goto-register" class="btn">Jetzt registrieren</button>
+          </div>
+          <p id="login-hint" class="muted" style="margin-top:10px;color:var(--muted)">Kein Konto? Klicke auf „Jetzt registrieren“.</p>
+        </div>
+        <!-- Register -->
+        <div id="register-view" class="hidden">
+          <h2>Registrieren</h2>
+          <div class="field">
+            <label for="reg-username">Benutzername</label>
+            <input id="reg-username" class="input" />
+          </div>
+          <div class="field">
+            <label for="reg-password">Passwort</label>
+            <input id="reg-password" class="input" type="password" />
+          </div>
+          <div class="field">
+            <label for="reg-password2">Passwort bestätigen</label>
+            <input id="reg-password2" class="input" type="password" />
+          </div>
+          <div class="top-actions" style="justify-content: space-between;">
+            <button id="register-btn" class="btn btn-primary">Konto erstellen</button>
+            <button id="goto-login" class="btn">Zur Anmeldung</button>
+          </div>
+          <p id="register-hint" style="margin-top:10px;color:var(--muted)">Passwort sicher aufbewahren – es gibt keinen Server‑Reset.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP: Hauptinhalt -->
+  <div id="app" class="app hidden">
+    <div class="topbar">
+      <div class="brand"><img src="logo.png" alt="Logo"> HeavyRep</div>
+      <div class="nav-wrapper">
+        <div class="segmented" id="nav-tabs">
+          <button data-tab="overview" class="active">Übersicht</button>
+          <button data-tab="plans">Pläne</button>
+          <button data-tab="progress">Fortschritt</button>
+          <button data-tab="calendar">Kalender</button>
+          <button data-tab="settings">Einstellungen</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="logout" class="btn">Abmelden</button>
+      </div>
+    </div>
+
+    <!-- ÜBERSICHT -->
+    <section id="tab-overview" class="grid">
+      <div class="card">
+        <div class="topbar" style="margin-bottom:8px;">
+          <!-- Dark Mode Toggle LINKS vom Timer -->
+          <button id="mode-toggle" class="mode-toggle" title="Darstellung umschalten">
+            <span>🌗</span><span id="mode-label">Hell</span>
+          </button>
+          <div style="font-weight:600">Pausentimer</div>
+          <div class="timer-row">
+            <span id="timer-display" class="timer-display">00:30</span>
+            <input id="timer-input" class="input" type="number" min="1" value="30" style="max-width:100px" />
+            <select id="timer-unit" class="input" style="max-width:120px">
+              <option value="sec">Sekunden</option>
+              <option value="min">Minuten</option>
+            </select>
+            <button id="timer-start" class="btn btn-primary">Start</button>
+            <button id="timer-stop" class="btn">Stopp</button>
+            <button id="timer-reset" class="btn">Zurücksetzen</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat card">
+            <div class="label">Diese Woche aktiv</div>
+            <div id="week-active" class="value">0</div>
+          </div>
+          <div class="stat card">
+            <div class="label">Workouts gesamt</div>
+            <div id="total-workouts" class="value">0</div>
+          </div>
+          <div class="stat card">
+            <div class="label">Aktuelles Gewicht (kg)</div>
+            <div id="current-weight" class="value">–</div>
+          </div>
+          <div class="stat card">
+            <div class="label">Durchschnittliche Sätze</div>
+            <div id="avg-sets" class="value">–</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Schnelle Protokollierung</h3>
+        <div class="field">
+          <label for="quick-date">Datum</label>
+          <input id="quick-date" class="input" type="date" />
+        </div>
+        <div class="field">
+          <label for="quick-plan">Plan</label>
+          <select id="quick-plan"></select>
+        </div>
+        <div class="field">
+          <label for="quick-notes">Notizen</label>
+          <textarea id="quick-notes" class="input" placeholder="PRs, usw."></textarea>
+        </div>
+        <div class="top-actions" style="justify-content: space-between;">
+          <button id="log-workout" class="btn btn-primary">Workout als erledigt markieren</button>
+          <button id="open-history" class="btn">Verlauf anzeigen</button>
+        </div>
+        <div id="history-list" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- PLÄNE -->
+    <section id="tab-plans" class="grid hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Trainingspläne</h3>
+        <div class="top-actions" style="flex-wrap: wrap;">
+          <input id="plan-name" class="input" placeholder="Neuer Planname" style="max-width:250px" />
+          <button id="add-plan" class="btn btn-primary">Plan hinzufügen</button>
+        </div>
+        <div id="plans-list" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Übungen im ausgewählten Plan</h3>
+        <div id="plan-detail-hint" style="color:var(--muted)">Wähle links einen Plan aus.</div>
+        <div id="plan-detail" class="hidden">
+          <div class="field">
+            <label>Wochentag</label>
+            <select id="exercise-day">
+              <option value="Mo">Montag</option>
+              <option value="Di">Dienstag</option>
+              <option value="Mi">Mittwoch</option>
+              <option value="Do">Donnerstag</option>
+              <option value="Fr">Freitag</option>
+              <option value="Sa">Samstag</option>
+              <option value="So">Sonntag</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Übung</label>
+            <input id="exercise-name" class="input" placeholder="z. B. Kniebeuge" />
+          </div>
+          <div class="field" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+            <div>
+              <label>Sätze</label>
+              <input id="exercise-sets" class="input" type="number" min="1" value="3" />
+            </div>
+            <div>
+              <label>Wiederholungen</label>
+              <input id="exercise-reps" class="input" type="number" min="1" value="10" />
+            </div>
+            <div>
+              <label>Gewicht (kg)</label>
+              <input id="exercise-weight" class="input" type="number" min="0" step="0.5" value="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Notizen</label>
+            <textarea id="exercise-notes" class="input" placeholder="Einstellungen, Pausen, Variationen…"></textarea>
+          </div>
+          <button id="add-exercise" class="btn btn-primary">Übung hinzufügen</button>
+          <div id="plan-exercises" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORTSCHRITT -->
+    <section id="tab-progress" class="grid hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Metriken erfassen</h3>
+        <div class="field">
+          <label>Datum</label>
+          <input id="metric-date" class="input" type="date" />
+        </div>
+        <div class="field" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <div>
+            <label>Gewicht (kg)</label>
+            <input id="metric-weight" class="input" type="number" step="0.1" min="0" placeholder="Körpergewicht" />
+          </div>
+          <div>
+            <label>Wiederholungen (gesamt)</label>
+            <input id="metric-reps" class="input" type="number" step="1" min="0" placeholder="z. B. 120" />
+          </div>
+          <div>
+            <label>Sätze (gesamt)</label>
+            <input id="metric-sets" class="input" type="number" step="1" min="0" placeholder="z. B. 18" />
+          </div>
+        </div>
+        <button id="save-metric" class="btn btn-primary">Speichern</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Verlauf</h3>
+        <div id="metrics-table"></div>
+      </div>
+    </section>
+
+    <!-- KALENDER -->
+    <section id="tab-calendar" class="grid hidden">
+      <div class="card">
+        <div class="calendar">
+          <div class="calendar-header">
+            <button id="prev-month" class="btn">← Vorheriger Monat</button>
+            <div id="month-label" style="font-weight:700"></div>
+            <button id="next-month" class="btn">Nächster Monat →</button>
+          </div>
+          <div class="calendar-grid" id="weekday-names"></div>
+          <div class="calendar-grid" id="calendar-days"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Einträge am ausgewählten Datum</h3>
+        <div id="selected-date-label" style="color:var(--muted)">Kein Tag ausgewählt.</div>
+        <div id="entries-by-day" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- EINSTELLUNGEN -->
+    <section id="tab-settings" class="grid hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Erscheinungsbild</h3>
+        <p>Der aktuelle Modus wird automatisch gespeichert.</p>
+        <button id="toggle-mode-settings" class="btn">Hell/Dunkel umschalten</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Datenspeicher</h3>
+        <p>Deine Daten werden lokal auf diesem Gerät gespeichert (localStorage).</p>
+        <div class="top-actions" style="flex-wrap: wrap;">
+          <button id="export-data" class="btn">Daten exportieren</button>
+          <input id="import-file" type="file" accept="application/json" class="input" />
+          <button id="import-data" class="btn">Daten importieren</button>
+          <button id="wipe-data" class="btn btn-danger">Alles löschen</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer"></div>
+    <div class="tabbar">
+  <button data-tab="overview" class="active"><span class="icon">🏠</span><span>Übersicht</span></button>
+  <button data-tab="plans"><span class="icon">📋</span><span>Pläne</span></button>
+  <button data-tab="progress"><span class="icon">📈</span><span>Fortschritt</span></button>
+  <button data-tab="calendar"><span class="icon">📅</span><span>Kalender</span></button>
+  <button data-tab="settings"><span class="icon">⚙️</span><span>Settings</span></button>
+</div>
+
+  </div>
+
+  <script>
+    /******************************
+     * Hilfsfunktionen / Storage  *
+     ******************************/
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    const storage = {
+      read(key, fallback) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+      },
+      write(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    };
+
+    const KEYS = {
+      users: 'ft_users',
+      session: 'ft_session',
+      theme: 'ft_theme',
+      data: (u) => `ft_data_${u}` // Pläne/Workouts/Metriken je Benutzer
+    };
+
+    function nowISODate() {
+      const d = new Date();
+      return d.toISOString().slice(0,10);
+    }
+
+    function friendlyMonth(date) {
+      return date.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+    }
+
+    /******************************
+     * Auth (ohne Backend)        *
+     ******************************/
+    function getUsers() { return storage.read(KEYS.users, []); }
+    function saveUsers(u) { storage.write(KEYS.users, u); }
+    function setSession(username) { storage.write(KEYS.session, { username }); }
+    function getSession() { return storage.read(KEYS.session, null); }
+    function clearSession() { localStorage.removeItem(KEYS.session); }
+
+    function getUserData(username) {
+      return storage.read(KEYS.data(username), { plans: [], workouts: [], metrics: [] });
+    }
+    function saveUserData(username, data) {
+      storage.write(KEYS.data(username), data);
+    }
+
+    /******************************
+     * Theme (Dark/Light)         *
+     ******************************/
+    function applyTheme(mode) {
+      const root = document.documentElement;
+      if (mode === 'dark') root.classList.add('dark'); else root.classList.remove('dark');
+      storage.write(KEYS.theme, mode);
+      $('#mode-label').textContent = mode === 'dark' ? 'Dunkel' : 'Hell';
+    }
+
+    function initTheme() {
+      const saved = storage.read(KEYS.theme, 'light');
+      applyTheme(saved);
+    }
+
+    /******************************
+     * UI Navigation               *
+     ******************************/
+    function showApp() { $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden'); }
+    function showAuth() { $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); }
+
+    function switchTab(tab) {
+      $$('#nav-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['overview','plans','progress','calendar','settings'].forEach(id => {
+        const el = document.querySelector(`#tab-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tab);
+      });
+    }
+
+    /******************************
+     * Timer (sichtbar beim Mode) *
+     ******************************/
+    let timer = { total: 30, left: 30, unit: 'sec', id: null, running: false };
+
+    function updateTimerDisplay() {
+      const totalSec = timer.unit === 'min' ? timer.left * 60 : timer.left;
+      const m = Math.floor(totalSec / 60).toString().padStart(2,'0');
+      const s = Math.floor(totalSec % 60).toString().padStart(2,'0');
+      $('#timer-display').textContent = `${m}:${s}`;
+    }
+
+    function setTimerFromInputs() {
+      const v = Math.max(1, parseInt($('#timer-input').value || '1', 10));
+      timer.total = v; timer.left = v; timer.unit = $('#timer-unit').value;
+      updateTimerDisplay();
+    }
+
+    function startTimer() {
+      if (timer.running) return;
+      timer.running = true;
+      const tick = () => {
+        let leftSec = timer.unit === 'min' ? timer.left * 60 : timer.left;
+        if (leftSec <= 0) { stopTimer(); playBeep(); return; }
+        leftSec -= 1;
+        timer.left = timer.unit === 'min' ? Math.ceil(leftSec / 60) : leftSec;
+        // Für präzise Anzeige immer in Sekunden rechnen
+        const m = Math.floor(leftSec / 60).toString().padStart(2,'0');
+        const s = Math.floor(leftSec % 60).toString().padStart(2,'0');
+        $('#timer-display').textContent = `${m}:${s}`;
+      };
+      timer.id = setInterval(tick, 1000);
+    }
+
+    function stopTimer() { if (timer.id) clearInterval(timer.id); timer.id = null; timer.running = false; }
+    function resetTimer() { stopTimer(); setTimerFromInputs(); }
+
+    function playBeep() {
+      // Kleiner WebAudio‑Beep (kein externes Asset)
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.1;
+      o.connect(g); g.connect(ctx.destination); o.start();
+      setTimeout(()=>{ o.stop(); ctx.close(); }, 350);
+    }
+
+    /******************************
+     * Daten‑Modelle               *
+     ******************************/
+    let currentUser = null; // string
+    let userData = null;    // { plans:[], workouts:[], metrics:[] }
+    let selectedPlanId = null;
+
+    function uid() { return Math.random().toString(36).slice(2,10); }
+
+    function refreshStats() {
+      // Diese Woche aktiv: Anzahl Workouts in aktueller Kalenderwoche
+      const now = new Date();
+      const weekStart = new Date(now);
+      const day = (now.getDay() + 6) % 7; // Montag=0
+      weekStart.setDate(now.getDate() - day);
+      weekStart.setHours(0,0,0,0);
+      const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 7);
+
+      const weekCount = userData.workouts.filter(w => {
+        const d = new Date(w.date + 'T00:00:00');
+        return d >= weekStart && d < weekEnd;
+      }).length;
+
+      $('#week-active').textContent = String(weekCount);
+      $('#total-workouts').textContent = String(userData.workouts.length);
+
+      const weights = userData.metrics.filter(m => m.weight != null).sort((a,b)=>a.date.localeCompare(b.date));
+      $('#current-weight').textContent = weights.length ? weights[weights.length-1].weight.toString() : '–';
+
+      const sets = userData.metrics.map(m => m.sets || 0);
+      const avg = sets.length ? Math.round( (sets.reduce((a,b)=>a+b,0) / sets.length) * 10) / 10 : '–';
+      $('#avg-sets').textContent = sets.length ? String(avg) : '–';
+    }
+
+    /******************************
+     * Pläne                       *
+     ******************************/
+    function renderPlansList() {
+      const wrap = $('#plans-list'); wrap.innerHTML = '';
+      if (!userData.plans.length) {
+        wrap.innerHTML = `<div class="card">Noch keine Pläne. Erstelle oben einen neuen Plan.</div>`;
+        return;
+      }
+      userData.plans.forEach(plan => {
+        const row = document.createElement('div');
+        row.className = 'card';
+        row.style.display = 'grid';
+        row.style.gridTemplateColumns = '1fr auto auto';
+        row.style.gap = '8px';
+        row.style.alignItems = 'center';
+        row.innerHTML = `
+          <div><strong>${plan.name}</strong><div style="color:var(--muted); font-size:0.9rem">${Object.keys(plan.days).length} Tage geplant</div></div>
+          <button class="btn" data-open="${plan.id}">Öffnen</button>
+          <button class="btn btn-danger" data-del="${plan.id}">Löschen</button>
+        `;
+        row.querySelector('[data-open]').onclick = () => openPlan(plan.id);
+        row.querySelector('[data-del]').onclick = () => { if (confirm('Plan wirklich löschen?')) { userData.plans = userData.plans.filter(p=>p.id!==plan.id); saveUserData(currentUser, userData); renderPlansList(); clearPlanDetail(); } };
+        wrap.appendChild(row);
+      });
+    }
+
+    function clearPlanDetail() {
+      selectedPlanId = null;
+      $('#plan-detail-hint').classList.remove('hidden');
+      $('#plan-detail').classList.add('hidden');
+      $('#plan-exercises').innerHTML = '';
+    }
+
+    function openPlan(id) {
+      selectedPlanId = id;
+      $('#plan-detail-hint').classList.add('hidden');
+      $('#plan-detail').classList.remove('hidden');
+      renderPlanExercises();
+    }
+
+    function addPlan() {
+      const name = ($('#plan-name').value || '').trim(); if (!name) return;
+      userData.plans.push({ id: uid(), name, days: {} });
+      saveUserData(currentUser, userData);
+      $('#plan-name').value = '';
+      renderPlansList(); refreshQuickPlanOptions();
+    }
+
+    function renderPlanExercises() {
+      const plan = userData.plans.find(p => p.id === selectedPlanId);
+      if (!plan) return;
+      const container = $('#plan-exercises'); container.innerHTML='';
+
+      // Gruppiert nach Tagen
+      const daysOrder = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+      daysOrder.forEach(d => {
+        const list = plan.days[d] || [];
+        const section = document.createElement('div');
+        section.className = 'card';
+        section.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>${dayFullName(d)}</strong>
+          <span style="color:var(--muted)">${list.length} Übung(en)</span>
+        </div>`;
+        if (list.length) {
+          const tbl = document.createElement('table');
+          tbl.innerHTML = `
+            <thead><tr><th>Übung</th><th>Sätze</th><th>Wdh.</th><th>Gewicht</th><th>Notizen</th><th>Aktionen</th></tr></thead>
+            <tbody></tbody>`;
+          list.forEach((ex, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${ex.name}</td>
+              <td>${ex.sets}</td>
+              <td>${ex.reps}</td>
+              <td>${ex.weight || 0}</td>
+              <td>${ex.notes || ''}</td>
+              <td>
+                <button class="btn" data-edit="${d}:${idx}">Bearbeiten</button>
+                <button class="btn btn-danger" data-del="${d}:${idx}">Löschen</button>
+              </td>`;
+            tr.querySelector('[data-edit]').onclick = () => editExercise(d, idx);
+            tr.querySelector('[data-del]').onclick = () => { if (confirm('Übung löschen?')) { list.splice(idx,1); plan.days[d]=list; saveUserData(currentUser,userData); renderPlanExercises(); } };
+            tbl.querySelector('tbody').appendChild(tr);
+          });
+          section.appendChild(tbl);
+        }
+        container.appendChild(section);
+      });
+    }
+
+    function dayFullName(short) {
+      return {Mo:'Montag',Di:'Dienstag',Mi:'Mittwoch',Do:'Donnerstag',Fr:'Freitag',Sa:'Samstag',So:'Sonntag'}[short] || short;
+    }
+
+    function addExercise() {
+      const plan = userData.plans.find(p => p.id === selectedPlanId);
+      if (!plan) return;
+      const day = $('#exercise-day').value;
+      const ex = {
+        id: uid(),
+        name: ($('#exercise-name').value||'').trim(),
+        sets: parseInt($('#exercise-sets').value||'0',10),
+        reps: parseInt($('#exercise-reps').value||'0',10),
+        weight: parseFloat($('#exercise-weight').value||'0'),
+        notes: ($('#exercise-notes').value||'')
+      };
+      if (!ex.name) { alert('Bitte einen Übungsnamen eingeben.'); return; }
+      plan.days[day] = plan.days[day] || [];
+      plan.days[day].push(ex);
+      saveUserData(currentUser, userData);
+      // Felder zurücksetzen
+      $('#exercise-name').value = ''; $('#exercise-notes').value = '';
+      renderPlanExercises();
+    }
+
+    function editExercise(day, index) {
+      const plan = userData.plans.find(p => p.id === selectedPlanId);
+      const ex = (plan.days[day] || [])[index]; if (!ex) return;
+      // Vorhandene Werte in Eingabefelder
+      $('#exercise-day').value = day;
+      $('#exercise-name').value = ex.name;
+      $('#exercise-sets').value = ex.sets;
+      $('#exercise-reps').value = ex.reps;
+      $('#exercise-weight').value = ex.weight || 0;
+      $('#exercise-notes').value = ex.notes || '';
+      // Beim nächsten Hinzufügen wird stattdessen aktualisiert
+      const btn = $('#add-exercise');
+      btn.textContent = 'Änderungen speichern';
+      btn.onclick = () => {
+        ex.name = ($('#exercise-name').value||'').trim();
+        ex.sets = parseInt($('#exercise-sets').value||'0',10);
+        ex.reps = parseInt($('#exercise-reps').value||'0',10);
+        ex.weight = parseFloat($('#exercise-weight').value||'0');
+        ex.notes = ($('#exercise-notes').value||'');
+        plan.days[day][index] = ex;
+        saveUserData(currentUser, userData);
+        // Reset Button
+        btn.textContent = 'Übung hinzufügen';
+        btn.onclick = addExercise;
+        $('#exercise-name').value = ''; $('#exercise-notes').value='';
+        renderPlanExercises();
+      };
+    }
+
+    function refreshQuickPlanOptions() {
+      const sel = $('#quick-plan'); sel.innerHTML = '';
+      userData.plans.forEach(p => {
+        const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; sel.appendChild(o);
+      });
+    }
+
+    /******************************
+     * Workouts & Verlauf          *
+     ******************************/
+    function logWorkout() {
+      const date = $('#quick-date').value || nowISODate();
+      const planId = $('#quick-plan').value || (userData.plans[0]?.id);
+      const notes = $('#quick-notes').value || '';
+      if (!planId) { alert('Bitte zuerst einen Plan erstellen.'); return; }
+      userData.workouts.push({ id: uid(), date, planId, notes });
+      saveUserData(currentUser, userData);
+      $('#quick-notes').value='';
+      refreshStats(); renderHistory(); renderCalendar();
+      alert('Workout protokolliert. Super!');
+    }
+
+    function renderHistory() {
+      const wrap = $('#history-list'); wrap.innerHTML = '';
+      if (!userData.workouts.length) { wrap.innerHTML = '<div class="card">Noch keine Workouts im Verlauf.</div>'; return; }
+      const sorted = [...userData.workouts].sort((a,b)=> b.date.localeCompare(a.date));
+      sorted.slice(0,10).forEach(w => {
+        const planName = userData.plans.find(p=>p.id===w.planId)?.name || '—';
+        const row = document.createElement('div'); row.className='card';
+        row.style.display='grid'; row.style.gridTemplateColumns='auto 1fr auto'; row.style.gap='8px';
+        row.innerHTML = `
+          <div style="font-weight:600">${w.date}</div>
+          <div style="color:var(--muted)">${planName}</div>
+          <button class="btn btn-danger" data-del="${w.id}">Entfernen</button>`;
+        row.querySelector('[data-del]').onclick = () => { userData.workouts = userData.workouts.filter(x=>x.id!==w.id); saveUserData(currentUser,userData); renderHistory(); renderCalendar(); refreshStats(); };
+        wrap.appendChild(row);
+      });
+    }
+
+    /******************************
+     * Metriken (Fortschritt)      *
+     ******************************/
+    function saveMetric() {
+      const date = $('#metric-date').value || nowISODate();
+      const weight = $('#metric-weight').value ? parseFloat($('#metric-weight').value) : null;
+      const reps = $('#metric-reps').value ? parseInt($('#metric-reps').value, 10) : null;
+      const sets = $('#metric-sets').value ? parseInt($('#metric-sets').value, 10) : null;
+      userData.metrics.push({ id: uid(), date, weight, reps, sets });
+      saveUserData(currentUser, userData);
+      $('#metric-weight').value = '';
+      $('#metric-reps').value = '';
+      $('#metric-sets').value = '';
+      renderMetricsTable(); refreshStats(); renderCalendar();
+    }
+
+    function renderMetricsTable() {
+      const wrap = $('#metrics-table'); wrap.innerHTML='';
+      if (!userData.metrics.length) { wrap.innerHTML = '<div class="card">Noch keine Einträge.</div>'; return; }
+      const tbl = document.createElement('table'); tbl.innerHTML = '<thead><tr><th>Datum</th><th>Gewicht</th><th>Wiederholungen</th><th>Sätze</th><th>Aktion</th></tr></thead><tbody></tbody>';
+      const sorted = [...userData.metrics].sort((a,b)=> b.date.localeCompare(a.date));
+      sorted.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${m.date}</td><td>${m.weight ?? '–'}</td><td>${m.reps ?? '–'}</td><td>${m.sets ?? '–'}</td><td><button class="btn btn-danger" data-del="${m.id}">Löschen</button></td>`;
+        tr.querySelector('[data-del]').onclick = () => { userData.metrics = userData.metrics.filter(x=>x.id!==m.id); saveUserData(currentUser,userData); renderMetricsTable(); refreshStats(); };
+        tbl.querySelector('tbody').appendChild(tr);
+      });
+      wrap.appendChild(tbl);
+    }
+
+    /******************************
+     * Kalender & Tageseinträge    *
+     ******************************/
+    let calCursor = new Date(); // aktueller Monat
+    let selectedDateISO = null;
+
+    function renderCalendar() {
+      $('#month-label').textContent = friendlyMonth(calCursor);
+      const daysGrid = $('#calendar-days'); daysGrid.innerHTML='';
+      const namesGrid = $('#weekday-names'); namesGrid.innerHTML='';
+      const dayNames = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+      dayNames.forEach(d => { const dn = document.createElement('div'); dn.className='day-name'; dn.textContent=d; namesGrid.appendChild(dn); });
+
+      // Ersten Tag des Monats (Mo‑Start):
+      const first = new Date(calCursor.getFullYear(), calCursor.getMonth(), 1);
+      const startOffset = ( (first.getDay() + 6) % 7 ); // Mo=0
+      const daysInMonth = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 0).getDate();
+      const todayISO = nowISODate();
+
+      for (let i=0; i<startOffset; i++) { const ph = document.createElement('div'); daysGrid.appendChild(ph); }
+
+      for (let d=1; d<=daysInMonth; d++) {
+        const iso = `${calCursor.getFullYear()}-${String(calCursor.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const cell = document.createElement('div'); cell.className='day';
+        if (iso === todayISO) cell.classList.add('today');
+        cell.innerHTML = `<div class="num">${d}</div>`;
+        const hasEntry = userData.workouts.some(w=>w.date===iso) || userData.metrics.some(m=>m.date===iso);
+        if (hasEntry) { const dot = document.createElement('div'); dot.className='dot'; cell.appendChild(dot); }
+        cell.onclick = () => selectDate(iso);
+        daysGrid.appendChild(cell);
+      }
+    }
+
+    function selectDate(iso) {
+      selectedDateISO = iso;
+      $('#selected-date-label').textContent = new Date(iso + 'T00:00:00').toLocaleDateString('de-DE', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+      const wrap = $('#entries-by-day'); wrap.innerHTML='';
+      const dayWorkouts = userData.workouts.filter(w=>w.date===iso);
+      const dayMetrics = userData.metrics.filter(m=>m.date===iso);
+
+      if (!dayWorkouts.length && !dayMetrics.length) { wrap.innerHTML = '<div class="card">Keine Einträge.</div>'; return; }
+
+      if (dayWorkouts.length) {
+        const sec = document.createElement('div'); sec.className='card'; sec.innerHTML = '<strong>Workouts</strong>';
+        dayWorkouts.forEach(w => {
+          const planName = userData.plans.find(p=>p.id===w.planId)?.name || '—';
+          const row = document.createElement('div'); row.style.marginTop='8px'; row.textContent = `${planName}${w.notes? ' – '+w.notes:''}`;
+          sec.appendChild(row);
+        });
+        wrap.appendChild(sec);
+      }
+
+      if (dayMetrics.length) {
+        const sec = document.createElement('div'); sec.className='card'; sec.innerHTML = '<strong>Metriken</strong>';
+        dayMetrics.forEach(m => {
+          const row = document.createElement('div'); row.style.marginTop='8px'; row.textContent = `Gewicht: ${m.weight ?? '–'} • Wdh.: ${m.reps ?? '–'} • Sätze: ${m.sets ?? '–'}`;
+          sec.appendChild(row);
+        });
+        wrap.appendChild(sec);
+      }
+    }
+
+    /******************************
+     * Export / Import / Wipe      *
+     ******************************/
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ user: currentUser, data: userData }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `HeavyRep_${currentUser}_${Date.now()}.json`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importData(file) {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      if (!json || !json.data) return alert('Ungültige Datei.');
+      userData = json.data; saveUserData(currentUser, userData);
+      // UI neu zeichnen
+      refreshQuickPlanOptions(); renderPlansList(); renderPlanExercises(); renderHistory(); renderMetricsTable(); renderCalendar(); refreshStats();
+      alert('Import abgeschlossen.');
+    }
+
+    function wipeAll() {
+      if (!confirm('Wirklich alle Daten dieses Benutzers löschen?')) return;
+      userData = { plans: [], workouts: [], metrics: [] };
+      saveUserData(currentUser, userData);
+      refreshQuickPlanOptions(); renderPlansList(); clearPlanDetail(); renderHistory(); renderMetricsTable(); renderCalendar(); refreshStats();
+    }
+
+    /******************************
+     * Ereignisse & Initialisierung *
+     ******************************/
+    function bindEvents() {
+      // Auth Navigation
+      $('#goto-register').onclick = ()=>{ $('#login-view').classList.add('hidden'); $('#register-view').classList.remove('hidden'); };
+      $('#goto-login').onclick = ()=>{ $('#register-view').classList.add('hidden'); $('#login-view').classList.remove('hidden'); };
+
+      // Login
+      $('#login-btn').onclick = () => {
+        const u = ($('#login-username').value||'').trim();
+        const p = $('#login-password').value||'';
+        const users = getUsers();
+        const match = users.find(x=>x.username===u && x.password===p);
+        if (!match) { alert('Anmeldedaten ungültig.'); return; }
+        setSession(u);
+        onSignedIn(u);
+      };
+
+      // Register
+      $('#register-btn').onclick = () => {
+        const u = ($('#reg-username').value||'').trim();
+        const p1 = $('#reg-password').value||'';
+        const p2 = $('#reg-password2').value||'';
+        if (!u || !p1) { alert('Bitte Benutzername und Passwort eingeben.'); return; }
+        if (p1 !== p2) { alert('Passwörter stimmen nicht überein.'); return; }
+        const users = getUsers();
+        if (users.some(x=>x.username===u)) { alert('Benutzername bereits vergeben.'); return; }
+        users.push({ username: u, password: p1 }); saveUsers(users); setSession(u);
+        onSignedIn(u);
+      };
+
+      // Logout
+      $('#logout').onclick = () => { clearSession(); location.reload(); };
+
+      // Tabs
+      $$('#nav-tabs button').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+
+      // Pläne
+      $('#add-plan').onclick = addPlan;
+      $('#add-exercise').onclick = addExercise;
+
+      // Quick Log
+      $('#log-workout').onclick = logWorkout;
+      $('#open-history').onclick = () => { switchTab('progress'); };
+
+      // Metriken
+      $('#save-metric').onclick = saveMetric;
+
+      // Kalender
+      $('#prev-month').onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()-1, 1); renderCalendar(); };
+      $('#next-month').onclick = () => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+1, 1); renderCalendar(); };
+
+      // Theme Toggle (links vom Timer + in Einstellungen)
+      $('#mode-toggle').onclick = () => { applyTheme(document.documentElement.classList.contains('dark') ? 'light':'dark'); };
+      $('#toggle-mode-settings').onclick = () => { $('#mode-toggle').click(); };
+
+      // Timer Controls
+      $('#timer-input').onchange = setTimerFromInputs;
+      $('#timer-unit').onchange = setTimerFromInputs;
+      $('#timer-start').onclick = startTimer;
+      $('#timer-stop').onclick = stopTimer;
+      $('#timer-reset').onclick = resetTimer;
+
+      // Settings: Export/Import/Wipe
+      $('#export-data').onclick = exportData;
+      $('#import-data').onclick = () => { const f = $('#import-file').files?.[0]; if (!f) return alert('Bitte Datei auswählen.'); importData(f); };
+      $('#wipe-data').onclick = wipeAll;
+    }
+
+    function onSignedIn(username) {
+      currentUser = username;
+      userData = getUserData(currentUser);
+      showApp();
+      $('#quick-date').value = nowISODate();
+      $('#metric-date').value = nowISODate();
+      refreshQuickPlanOptions();
+      renderPlansList();
+      renderHistory();
+      renderMetricsTable();
+      renderCalendar();
+      refreshStats();
+      setTimerFromInputs();
+      switchTab('overview');
+    }
+
+    function boot() {
+      bindEvents();
+      initTheme();
+      const session = getSession();
+      if (session?.username) { onSignedIn(session.username); } else { showAuth(); }
+    }
+
+    // Start
+    boot();
+
+    $$('.tabbar button').forEach(btn => {
+  btn.onclick = () => {
+    switchTab(btn.dataset.tab);
+    $$('.tabbar button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+});
+
+  </script>
+  
+</body>
+</html>
